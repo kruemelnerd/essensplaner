@@ -15,7 +15,7 @@ Produktiv bereitgestellte Anwendung SHALL Google OIDC und lokale Freigabe erford
 - **THEN** erhält der Client keinen fachlichen Inhalt
 
 ### Requirement: IS-02 Haushaltsbenutzer und Administration bleiben getrennt
-Die zwei gleichberechtigten USER-Konten SHALL gemeinsame Haushaltsinhalte verwalten können. ADMIN SHALL keinen Zugriff auf Haushaltsinhalte erhalten; alle Objektzugriffe SHALL serverseitig autorisiert werden.
+Die zwei gleichberechtigten USER-Konten SHALL gemeinsame Haushaltsinhalte verwalten können. ADMIN SHALL keinen Zugriff auf Haushaltsinhalte erhalten.
 
 #### Scenario: Rolle fordert nicht erlaubte Inhalte an
 - **GIVEN** ein angemeldetes USER- oder ADMIN-Konto

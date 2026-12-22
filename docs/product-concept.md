@@ -231,7 +231,7 @@ erDiagram
 
 ### 6.1 Online-Synchronisation – stufenweise
 
-**SYN-01 (MUST ab M4):** Server ist führend; Änderungen werden einzeln gespeichert. Beim erneuten Öffnen bzw. Vordergrundwechsel wird der aktuelle Serverstand geladen. Kein Upload eines kompletten alten Clientsnapshots. Manuelles Aktualisieren ist möglich.
+**SYN-01 (MUST ab M6):** Server ist führend; Änderungen werden einzeln gespeichert. Beim erneuten Öffnen bzw. Vordergrundwechsel wird der aktuelle Serverstand geladen. Kein Upload eines kompletten alten Clientsnapshots. Manuelles Aktualisieren ist möglich.
 **SYN-02 (MUST ab M7):** Nach erneuter Verbindung werden ausstehende Offline-Änderungen übertragen und danach aktuelle Daten geladen. Fehler und ausstehende Änderungen werden angezeigt.
 **SYN-03 (Zielausbau):** Automatischer Änderungsabgleich bei zwei gleichzeitig geöffneten Apps, bevorzugt mit vorhandener Bibliothek bzw. SSE als schlanker Benachrichtigung. Bei Unterbrechung wird der Serverstand erneut geladen; keine Zustellungsgarantie bei geschlossener App.
 **SYN-04 (Zielausbau):** Falls Revisionen eingesetzt werden, müssen sie transaktional zum Datenstand passen; ältere Antworten dürfen neuere Daten nicht überschreiben. Keine aufwendige Änderungslog-Infrastruktur ohne Bedarf.

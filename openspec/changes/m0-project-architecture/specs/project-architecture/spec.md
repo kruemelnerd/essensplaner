@@ -39,7 +39,7 @@ Container und Konfiguration SHALL klar getrennte, portable Dienste und externe K
 - **THEN** sind Anwendungscontainer und Konfiguration übertragbar, ohne dass M0/M1 Kubernetes-spezifische Komponenten vorausgesetzt haben
 
 ### Requirement: PA-05 M1 liefert einen begrenzten technischen MVP
-M1 SHALL einen fest definierten Testhaushalt und eine Liste mit Anzeigen, Hinzufügen, Abhaken und Wiederöffnen sowie PostgreSQL-Persistenz liefern. Haushalts-, Listen- und Eintrags-IDs bleiben über Neustarts stabil. Google OIDC, Rollen, Offlinebetrieb und Synchronisation werden in M1 nicht implementiert.
+M1 SHALL einen fest definierten Testhaushalt und eine Liste mit Anzeigen, Hinzufügen, Abhaken und Wiederöffnen sowie PostgreSQL-Persistenz liefern. Google OIDC, Rollen, Offlinebetrieb und Synchronisation werden in M1 nicht implementiert.
 
 #### Scenario: Technischer MVP wird abgenommen
 - **GIVEN** der M1-MVP läuft über Compose
@@ -47,7 +47,7 @@ M1 SHALL einen fest definierten Testhaushalt und eine Liste mit Anzeigen, Hinzuf
 - **THEN** bleiben Einträge erhalten und können angezeigt, hinzugefügt, abgehakt und wieder geöffnet werden
 
 ### Requirement: PA-06 M1-Daten und API bleiben minimal und zurücksetzbar
-Der M1-Datensatz SHALL nur Haushalt, eine Liste und Listeneinträge mit stabilen IDs, Text und Status erfordern. Die REST-API SHALL nur Haushalt/Liste/Einträge lesen, Einträge anlegen und Titel/Status ändern. Testdaten SHALL gezielt zurücksetzbar sein; normale Neustarts SHALL Daten erhalten.
+Der M1-Datensatz SHALL nur Haushalt, eine Liste und Listeneinträge mit stabilen IDs, Text und Status erfordern. Die REST-API SHALL nur Haushalt/Liste/Einträge lesen, Einträge anlegen und ihren Status ändern. Testdaten SHALL gezielt zurücksetzbar sein; normale Neustarts SHALL Daten erhalten.
 
 #### Scenario: MVP-Daten bleiben stabil und gezielt zurücksetzbar
 - **GIVEN** der MVP wurde mit dem fest definierten Testdatensatz gestartet
