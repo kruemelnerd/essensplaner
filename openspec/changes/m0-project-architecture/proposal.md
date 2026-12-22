@@ -6,9 +6,10 @@ Vor der Implementierung braucht das Projekt eine verbindliche, kleine Architektu
 
 ## What Changes
 
-- Legt Stack, reproduzierbare Versionsstrategie, Compose-Betrieb und minimale M1-CI fest.
+- Legt Stack, reproduzierbare GA-Versionsstrategie, Compose-Betrieb und minimale M1-CI fest.
 - Trennt Architektur-, Test-/Entwicklungs-, Identitäts- und Offline-Verträge ohne doppelte Anforderungen.
-- Korrigiert Roadmap und technische Widersprüche im Produktkonzept; M0 bleibt ohne Anwendungscode.
+- Sieht genau zwei kompakte ADRs für Architektur und Container/Teststrategie vor; M0 bleibt ohne Anwendungscode.
+- Korrigiert Roadmap und technische Widersprüche im Produktkonzept.
 - Hält Google OIDC, Rollen, Offline und Sync als Produktanforderungen fest, verschiebt deren Implementierung aber aus M0/M1.
 
 ## Capabilities

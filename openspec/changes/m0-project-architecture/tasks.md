@@ -2,11 +2,10 @@
 
 ## 1. M0-Entscheidungen
 
-- [ ] 1.1 Stack- und Versionsstrategie mit offiziellen Kompatibilitäts-/Releasequellen dokumentieren; stabile konkrete Versionen vor M1 festschreiben.
-- [ ] 1.2 Compose-Start, externe Konfiguration, Datenpersistenz und spätere Portierbarkeit ohne Kubernetes-Vorgriff dokumentieren.
-- [ ] 1.3 Testcontainers/PostgreSQL, synthetische Wegwerfdaten, Cucumber-Zeitpunkt und M1-CI-Grenze in Specs und Design abgleichen.
-- [ ] 1.4 Roadmap und widersprüchliche Stack-/Testangaben in Produktkonzept, AGENTS.md und openspec/config.yaml korrigieren.
-- [ ] 1.5 Alle vier Specs auf eindeutige Zuständigkeit und kurze Gherkin-Szenarien prüfen; `openspec validate m0-project-architecture --strict` erfolgreich ausführen.
+- [ ] 1.1 ADR-001 zu Stack, Modulgrenzen und Architektur knapp dokumentieren; GA-Versionsstrategie festlegen und konkrete Versionen vor M1 offiziell prüfen.
+- [ ] 1.2 ADR-002 zu Containerstrategie und Tests knapp dokumentieren; Compose-Portierbarkeit, Testcontainers und M1-Cucumber-Slice abdecken.
+- [ ] 1.3 Produktkonzept-Roadmap und Folge-Tickets für Auth/Multi-User, Proxmox und Offline-Sync abgleichen; M1 lokal isolieren.
+- [ ] 1.4 Vier Specs auf eindeutige Zuständigkeiten und kurze Szenarien prüfen; `openspec validate m0-project-architecture --strict` und `git diff --check` bestehen lassen.
 
 ## Workflow follow-up
 

@@ -20,9 +20,10 @@ Greenfield-Repository ohne Anwendung oder CI. Siehe `proposal.md`; fachliche Ver
 
 ### Stack und Versionen
 - Java 25 LTS, Spring Boot, Maven Wrapper, Vue 3, TypeScript, Vite, PostgreSQL, Flyway und REST sind verbindlich.
-- M0 legt fest, dass ausschließlich kompatible stabile Releases verwendet, Build- und Laufzeitversionen festgeschrieben und Patchupdates einfach aktualisierbar gemacht werden. Konkrete Versionsnummern samt offizieller Quelle und Prüfdatum müssen spätestens vor M1 feststehen; niemals `latest`, Snapshot oder unfixierte Abhängigkeiten.
+- Neueste kompatible stabile GA-Releases verwenden; ältere Versionen benötigen eine dokumentierte Begründung. Versionen und Lockfiles festschreiben, Patchupdates einfach aktualisierbar halten. Der Maven Wrapper pinnt eine exakte Maven-Distribution; Lockfiles werden eingecheckt. Konkrete Versionen mit offizieller Quelle und Prüfdatum vor M1 prüfen; niemals `latest`, Snapshot oder unfixierte Abhängigkeiten. Java 25 LTS bleibt verbindlich.
 - Die abgerufene Spring-Dokumentation bestätigt Java-25-Kompatibilität, aber keine aktuelle stabile Release-Auswahl. Eine konkrete Boot-Version wird deshalb erst nach Prüfung der offiziellen stabilen Release-Dokumentation festgehalten.
 - Bibliotheken nur bei nachgewiesenem Nutzen; keine UI-Bibliothek vor Stitch.
+- Zwei ADRs in M0: ADR-001 Stack, Modulgrenzen und Architektur; ADR-002 Containerstrategie und Tests. Weitere ADRs nur bei konkretem Entscheidungsbedarf.
 
 ### Compose und Portierbarkeit
 - Compose startet lokal Frontend/Backend und PostgreSQL ohne lokal installiertes Maven, Node.js oder PostgreSQL. Build-Tools dürfen als Build-Container verwendet werden.
@@ -30,9 +31,10 @@ Greenfield-Repository ohne Anwendung oder CI. Siehe `proposal.md`; fachliche Ver
 - Docker- und Compose-Dokumentation bestätigt den gemeinsamen Start über eine Compose-Datei. Portierbarkeit wird durch standardisierte Container und externe Konfiguration erreicht, nicht durch vorgezogene Clusterabstraktionen.
 
 ### M1, Tests und CI
-- M1 ist ein lokaler technischer MVP mit festem Testhaushalt und einer Liste; kein produktiver Betrieb ohne Authentifizierung.
+- M1 ist ein lokaler technischer MVP mit festem synthetischem Testhaushalt und einer Liste. Haushalt, Liste und Einträge haben stabile IDs; minimales Modell umfasst Haushalt, Liste und Eintrag (Text/Status), mit enger REST-Grenze dafür.
+- Testdaten lassen sich gezielt zurücksetzen; normale Neustarts erhalten sie. Ohne Authentifizierung ist der Zugriff technisch auf die lokale Entwicklungsmaschine begrenzt; keine Produktionsdaten oder Produktivbereitstellung.
 - Backend-Integrationstests nutzen disposable Testcontainers-PostgreSQL mit synthetischen Daten und ohne dauerhafte Cache-Abhängigkeit. Context7 weist darauf hin, dass statische Testcontainer geteilt werden; für stärkere Isolation sind Container-/Datenbanklebensdauer und Datenbereinigung explizit zu wählen.
-- Akzeptanzkriterien bleiben knappes Gherkin; Cucumber wird ausführbar ergänzt, wenn die betreffende Funktion implementiert wird.
+- Akzeptanzkriterien bleiben knappes Gherkin. M1 enthält mindestens einen ausführbaren Cucumber-Test, der einen Eintrag über UI anlegt und das Ergebnis über REST-API und PostgreSQL prüft.
 - M1-GitHub-Actions führt nur Backend-Build, Frontend-Build und Frontend-Tests aus. Weitere Testarten laufen zunächst lokal.
 
 ### Zeitliche Abfolge
@@ -40,7 +42,8 @@ Greenfield-Repository ohne Anwendung oder CI. Siehe `proposal.md`; fachliche Ver
 - M1 technischer MVP samt minimaler CI.
 - M2 Google-Stitch-Design.
 - M3 Build-Pipeline-Ausbau.
-- Danach schrittweise Features. UI-Bibliothek erst nach Stitch wählen.
+- Danach Authentifizierung/Multi-User, Proxmox-Betrieb und schrittweise Features; konkrete Folge-Changes entscheiden Admin-Bootstrap, Session-Details und Sync-Evaluation.
+- Cloudflare bleibt niedrig priorisiert. UI-Bibliothek erst nach Stitch wählen.
 - OIDC, Rollen, Offline und Synchronisation bleiben verbindliche Produktanforderungen, aber außerhalb von M0/M1-Implementierung.
 
 ## Risks / Trade-offs
@@ -48,7 +51,7 @@ Greenfield-Repository ohne Anwendung oder CI. Siehe `proposal.md`; fachliche Ver
 - [Stabile Versionen können sich bis M1 ändern] → Versionen samt Quelle/Datum kurz vor M1 prüfen, vollständig festschreiben und Patchpflege dokumentieren.
 - [Compose erleichtert lokalen Start, ist aber keine Kubernetes-Abstraktion] → portable Container und externe Konfiguration genügen; konkrete Kubernetes-Übersetzung bleibt einem späteren Bedarf vorbehalten.
 - [Wegwerf-PostgreSQL kostet Laufzeit] → zuverlässige Datenbanktests behalten; keine Abhängigkeit von wiederverwendeten Testdaten oder Cache.
-- [Der lokale Testhaushalt ist nicht für Produktivbetrieb geschützt] → Produktivnutzung bis zur Authentifizierung ausschließen.
+- [Der lokale Testhaushalt ist nicht für Produktivbetrieb geschützt] → Zugriff technisch lokal isolieren und Produktivnutzung bis zur Authentifizierung ausschließen.
 
 ## Migration Plan
 
@@ -56,6 +59,6 @@ Keine Migration in M0. Vor M1 Versionsmatrix und offizielle Releasequellen dokum
 
 ## Open Questions
 
-- Konkrete stabile, kompatible Versionsnummern werden anhand aktueller offizieller Release-Dokumentation spätestens vor M1 festgeschrieben.
+- Konkrete neueste kompatible stabile GA-Versionen und Lockfiles werden anhand aktueller offizieller Release-Dokumentation spätestens vor M1 festgeschrieben.
 - UI-Bibliothek wird nach dem M2-Stitch-Design ausgewählt.
-- Details zu produktivem OIDC/HTTPS und Infrastruktur bleiben späteren Implementierungsentscheidungen vorbehalten.
+- Admin-Bootstrap und Session-Details gehören in den Auth-Change; Sync-Evaluation in das Folge-Ticket vor Offline-Implementierung; Proxmox-/HTTPS-Prüfungen in den Deployment-Change.

@@ -15,12 +15,27 @@ Bei fehlender Verbindung SHALL die spätere Offlinefunktion synchronisierte List
 - **THEN** bleibt die Änderung lokal verfügbar und als ausstehend erkennbar
 
 ### Requirement: OS-02 Offlineoperationen bleiben kontogebunden und idempotent
-Die spätere Offlinefunktion SHALL Mutation und Outbox-Auftrag gemeinsam dauerhaft speichern. Operationen SHALL explizite Zielwerte und eindeutige IDs verwenden; identische Wiederholungen wirken nur einmal und abweichender Inhalt mit gleicher ID wird abgelehnt.
+Die spätere Offlinefunktion SHALL Mutation und Outbox-Auftrag atomar und kontogebunden speichern. Ausstehende Änderungen SHALL Sitzungsablauf überstehen und ausschließlich nach erneuter Anmeldung desselben Kontos übertragen werden. Operationen SHALL explizite Zielwerte und eindeutige IDs verwenden; identische Wiederholungen wirken nur einmal und dieselbe ID mit abweichendem Inhalt wird abgelehnt.
 
-#### Scenario: Gespeicherte Operation wird erneut gesendet
+#### Scenario: Offlineänderung bleibt nach Sitzungsablauf sicher
+- **GIVEN** Konto A hat eine ausstehende Offlineänderung
+- **WHEN** A's Sitzung abläuft und später Konto B oder A erneut angemeldet ist
+- **THEN** bleibt die Änderung erhalten und wird nur nach erneuter Anmeldung von A übertragen
+
+#### Scenario: Mutation und Auftrag bleiben gemeinsam erhalten
+- **GIVEN** ein Listeneintrag wird offline geändert
+- **WHEN** die lokale Speicherung abgeschlossen ist
+- **THEN** sind Mutation und zugehöriger Outbox-Auftrag gemeinsam dauerhaft gespeichert
+
+#### Scenario: Wiederholte Operation wirkt nur einmal
 - **GIVEN** eine Operation wurde serverseitig verarbeitet, aber ihre Antwort ging verloren
-- **WHEN** derselbe Auftrag mit identischem Inhalt erneut eintrifft
+- **WHEN** derselbe Auftrag mit identischer ID erneut eintrifft
 - **THEN** liefert der Server dasselbe Ergebnis ohne doppelte Wirkung
+
+#### Scenario: Operations-ID wird mit anderem Inhalt wiederverwendet
+- **GIVEN** eine Operations-ID wurde bereits mit einem Payload verarbeitet
+- **WHEN** derselbe Schlüssel mit verändertem Payload eintrifft
+- **THEN** lehnt der Server die Operation ab
 
 ### Requirement: OS-03 Konflikte verhindern Datenverlust und Wiederbelebung
 Normale Feldänderungen SHALL in serverseitiger Schreibreihenfolge gelten und unabhängige Feldänderungen erhalten. Eine gelöschte Entität SHALL nicht durch eine alte Offlineänderung wiederhergestellt werden.

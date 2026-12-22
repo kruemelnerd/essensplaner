@@ -30,7 +30,15 @@ Die produktive Anmeldung SHALL Google OIDC verwenden, keine lokalen Passwörter 
 - **WHEN** sie den Anmeldevorgang abschließt
 - **THEN** erhält sie keinen Zugriff und wird nicht automatisch als aktives Haushaltsmitglied angelegt
 
-### Requirement: IS-04 Öffentliche Artefakte enthalten keine privaten Daten
+### Requirement: IS-04 Objekt-, Bild- und Synchronisationszugriffe werden autorisiert
+Jeder Objekt-, Bild- und Synchronisationszugriff SHALL serverseitig aktive Rolle und Haushaltsmitgliedschaft prüfen.
+
+#### Scenario: Geschützter Zugriff ohne passende Rolle oder Mitgliedschaft
+- **GIVEN** ein Konto ohne aktive Rolle oder Haushaltsmitgliedschaft fordert ein Objekt, Bild oder Sync-Datum an
+- **WHEN** der Server die Anfrage verarbeitet
+- **THEN** lehnt er den Zugriff ohne Offenlegung geschützter Inhalte ab
+
+### Requirement: IS-05 Öffentliche Artefakte enthalten keine privaten Daten
 Secrets, persönliche Haushaltsdaten und private Infrastrukturdetails SHALL nicht in öffentliche Repositorydateien oder technische Logs gelangen.
 
 #### Scenario: Änderung wird veröffentlicht
@@ -38,7 +46,7 @@ Secrets, persönliche Haushaltsdaten und private Infrastrukturdetails SHALL nich
 - **WHEN** es veröffentlicht oder gespeichert wird
 - **THEN** enthält es weder Zugangsdaten noch Session-Tokens oder Haushaltsinhalte
 
-### Requirement: IS-05 Anwendungssitzungen sind sicher und widerrufbar
+### Requirement: IS-06 Anwendungssitzungen sind sicher und widerrufbar
 Die produktive Anwendung SHALL serverseitige Sitzungen mit Secure-, HttpOnly- und geeignetem SameSite-Cookie sowie CSRF-Schutz für schreibende Requests verwenden. Sperre oder Abmeldung SHALL geschützte Zugriffe beenden; Authentisierungstoken SHALL nicht in LocalStorage liegen.
 
 #### Scenario: Gesperrte Sitzung wird erneut verwendet

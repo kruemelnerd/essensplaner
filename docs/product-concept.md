@@ -48,7 +48,7 @@ Prioritäten: MUST = für Version 1.0 erforderlich; SHOULD = erwünscht, separat
 | HH-05 | MUST | Separates Google-Konto für die Rolle ADMIN; keine fachlichen Rechte. Kleine Administrationsoberfläche für Benutzerfreigabe, Sperren/Entsperren, Haushaltszuordnung, Widerruf von App-Sitzungen und Systemstatus. Normale Nutzer können keine Rollen oder Konten verwalten. |
 | HH-06 | MUST | Initialer Administrator wird über dokumentierten sicheren Bootstrap eingerichtet; keine öffentliche Admin-Registrierung. Anmeldung unbekannter Konten führt ohne Freigabe nicht zur Anlage eines aktiven Haushaltsmitglieds. Passwort-/MFA-Verwaltung bleibt bei Google. |
 
-Technischer Vorschlag: Einladung anhand verifizierter Google-E-Mail-Adresse, bei erster erfolgreicher Anmeldung an `issuer` + `subject` binden; E-Mail danach nicht als dauerhafte Identität verwenden. Rollen ausschließlich lokal zuweisen. Kein automatischer Rollenwechsel aufgrund von Claims oder E-Mail-Änderungen. Details des Bootstraps in M0 festlegen.
+Technischer Vorschlag: Einladung anhand verifizierter Google-E-Mail-Adresse, bei erster erfolgreicher Anmeldung an `issuer` + `subject` binden; E-Mail danach nicht als dauerhafte Identität verwenden. Rollen ausschließlich lokal zuweisen. Kein automatischer Rollenwechsel aufgrund von Claims oder E-Mail-Änderungen. Sicheren Admin-Bootstrap im späteren Auth-Change festlegen.
 
 ### 2.2 Listen
 
@@ -142,7 +142,7 @@ Bedienbarkeit: große Touch-Ziele (Zielgröße 44 CSS-Pixel), verständliche deu
 
 ### 4.1 Architekturentscheidung
 
-Modularer Monolith, eine Backend-Instanz, eine zentrale PostgreSQL-Datenbank und eine Vue-PWA. Verbindlicher Stack: Java 25 LTS, Spring Boot, Maven Wrapper, Vue 3, TypeScript, Vite, PostgreSQL, Flyway und REST. Keine Microservices, Redis, Kafka oder Kubernetes ohne zwingenden Bedarf. M0 legt fest, dass kompatible stabile Versionen reproduzierbar festgeschrieben und Patchupdates einfach gepflegt werden; konkrete Versionsnummern samt offizieller Quelle und Prüfdatum werden spätestens vor M1 festgehalten. Kein `latest`, Snapshot oder unfixierter Build. Die Architektur kann weitere Mitglieder aufnehmen, ohne eine Multi-Tenant-SaaS zu implementieren.
+Modularer Monolith, eine Backend-Instanz, eine zentrale PostgreSQL-Datenbank und eine Vue-PWA. Verbindlicher Stack: Java 25 LTS, Spring Boot, Maven Wrapper, Vue 3, TypeScript, Vite, PostgreSQL, Flyway und REST. Keine Microservices, Redis, Kafka oder Kubernetes ohne zwingenden Bedarf. Neueste kompatible stabile GA-Versionen verwenden; ältere Versionen benötigen eine dokumentierte Begründung. Versionen und Lockfiles festschreiben, Patchupdates einfach halten. M0 legt diese Strategie fest; konkrete Versionen samt offizieller Quelle und Prüfdatum werden spätestens vor M1 geprüft. Die Architektur kann weitere Mitglieder aufnehmen, ohne eine Multi-Tenant-SaaS zu implementieren.
 
 | Ebene | Vorschlag |
 |---|---|
@@ -178,7 +178,7 @@ Frontend als statischer Build auf derselben Origin wie die API. Datenbank und Bi
 
 **Library First:** Vor Eigenentwicklung vorhandene Standardfunktionen und etablierte Bibliotheken prüfen. Kandidaten (keine Pflicht zur Installation): PrimeVue oder Vuetify für UI, Lucide für Icons, TanStack Query für Serverzustand, Dexie für IndexedDB, Vite PWA/Workbox für Service Worker, date-fns für Kalender, Jakarta Bean Validation, springdoc-openapi, Spring Session bei Bedarf, Flyway, JUnit/Testcontainers/Vitest/Playwright. Autovervollständigung über vorhandene UI-Komponente und einfache Namensabfrage, keine eigene Suchplattform. Nur nötige Abhängigkeiten installieren.
 
-In M0 kurze Sync-Evaluation: einfache REST-Aktualisierung plus lokale Persistenz als Baseline, Dexie/Workbox als Bausteine sowie bei Bedarf RxDB, PowerSync oder Dexie Cloud als mögliche Gesamtlösungen. Prüfen: Lizenz, kostenloser Tarif bzw. Self-hosting, Spring/PostgreSQL-Kompatibilität, Datenflüsse, Offline-Verhalten, Konfliktregeln, Betriebsaufwand und Wartbarkeit. Kostenpflichtige Dienste nur als Hinweis mit Kosten/Nutzen und kostenloser Alternative; keine Buchung ohne Zustimmung. Keine Haushaltsdaten an externe Dienste ohne dokumentierte Datenschutzprüfung und Freigabe. Die untenstehenden Sync-Verträge sind fachliche Ziele; konkrete technische Mechanismen sind austauschbar. Kein umfangreicher PoC ohne konkreten Entscheidungsbedarf.
+Die Sync-Evaluation erfolgt als eigenes Folge-Ticket vor Implementierung von Offline-Synchronisation. Sie vergleicht einfache REST-Aktualisierung plus lokale Persistenz mit nötigen Alternativen anhand Lizenz/Kosten, Self-hosting, Spring/PostgreSQL-Kompatibilität, Datenflüssen, Konfliktregeln und Betriebsaufwand. Kostenpflichtige Dienste nur mit Kosten/Nutzen und kostenloser Alternative vorschlagen; keine Buchung oder externe Verarbeitung von Haushaltsdaten ohne Freigabe. Kein umfangreicher PoC ohne konkreten Entscheidungsbedarf.
 
 ### 4.3 Modulstruktur
 
@@ -232,7 +232,7 @@ erDiagram
 ### 6.1 Online-Synchronisation – stufenweise
 
 **SYN-01 (MUST ab M4):** Server ist führend; Änderungen werden einzeln gespeichert. Beim erneuten Öffnen bzw. Vordergrundwechsel wird der aktuelle Serverstand geladen. Kein Upload eines kompletten alten Clientsnapshots. Manuelles Aktualisieren ist möglich.
-**SYN-02 (MUST ab M3):** Nach erneuter Verbindung werden ausstehende Offline-Änderungen übertragen und danach aktuelle Daten geladen. Fehler und ausstehende Änderungen werden angezeigt.
+**SYN-02 (MUST ab M7):** Nach erneuter Verbindung werden ausstehende Offline-Änderungen übertragen und danach aktuelle Daten geladen. Fehler und ausstehende Änderungen werden angezeigt.
 **SYN-03 (Zielausbau):** Automatischer Änderungsabgleich bei zwei gleichzeitig geöffneten Apps, bevorzugt mit vorhandener Bibliothek bzw. SSE als schlanker Benachrichtigung. Bei Unterbrechung wird der Serverstand erneut geladen; keine Zustellungsgarantie bei geschlossener App.
 **SYN-04 (Zielausbau):** Falls Revisionen eingesetzt werden, müssen sie transaktional zum Datenstand passen; ältere Antworten dürfen neuere Daten nicht überschreiben. Keine aufwendige Änderungslog-Infrastruktur ohne Bedarf.
 **SYN-05 (Zielausbau):** 95 % bestätigter Online-Änderungen bei stabiler Verbindung innerhalb von zwei Sekunden auf dem zweiten geöffneten Gerät sichtbar. Kein Release-Blocker für das anfängliche MVP; eigener Ausbau nach V1 bzw. früher bei geringem Aufwand und separater Freigabe.
@@ -327,7 +327,7 @@ Später (M9, niedrige Priorität): Cloudflare Tunnel über eigene Domain, ausgeh
 
 - SEC-01: HTTPS durchgängig bis zum vertrauenswürdigen Endpunkt, sichere Origin-Verbindung (lokaler isolierter Transport oder validiertes TLS), HSTS nach Domainprüfung, sichere Header/CSP; keine deaktivierte Zertifikatsprüfung als Standard.
 - SEC-02: Google OIDC über Spring Security OAuth2 Client, serverseitiger Authorization Code Flow mit Framework-Validierung von State, Nonce, Token-Signatur, Issuer und Audience; PKCE soweit vom gewählten Framework/Flow unterstützt. Nur notwendige Login-Scopes (`openid`, `email`, optional `profile`); keine Google-API-Berechtigungen oder Refresh-Tokens ohne Bedarf. Lokale Zulassung und Rolle separat prüfen; keine Passwörter oder öffentliche Registrierung. Login-Rate-Limit und generische Fehlerantworten.
-- SEC-03: Spring Security mit serverseitiger Session und Secure/HttpOnly/SameSite-Cookie; CSRF-Schutz auch für SPA, Session-ID-Rotation, dokumentierte Ablaufzeiten; keine Auth-Tokens im LocalStorage. Vorgeschlagen: 7 Tage Inaktivität / 30 Tage absolut, widerrufbar; Persistenz via Spring Session JDBC falls Login Neustarts überstehen soll. In M0 bestätigen.
+- SEC-03: Spring Security mit serverseitiger Session und Secure/HttpOnly/SameSite-Cookie; CSRF-Schutz auch für SPA, Session-ID-Rotation, dokumentierte Ablaufzeiten; keine Auth-Tokens im LocalStorage. Laufzeiten, Widerruf und nötige Persistenz werden im Auth-/Session-Folge-Ticket festgelegt und getestet.
 - SEC-04: Alle Fach- und gegebenenfalls SSE-Endpunkte prüfen aktive USER-Rolle und Haushaltsmitgliedschaft; Admin-Endpunkte ausschließlich ADMIN. Sperre und Rollenänderung widerrufen App-Sitzungen. Lang laufende SSE-Verbindungen bei Logout/Sperre/Ablauf schließen oder regelmäßig revalidieren. Rate-/Größenlimits auch für Uploads und Streams.
 - SEC-05: Bilder nur authentifiziert; Dateigröße vorgeschlagen max. 5 MB, tatsächliches Bildformat JPEG/PNG/WebP und Dekodierbarkeit prüfen, Pixelgrenze, Metadaten entfernen, zufällige Dateinamen, kein SVG/HTML. Temporäre und verwaiste Dateien kontrolliert bereinigen.
 - SEC-06: Kein Telemetrie-/Analytics-Dienst in V1; keine Passwörter, Session-Tokens oder Rezept-/Listeninhalte in technischen Logs. Keine API-Inhalte im öffentlichen CDN-Cache; Cache-Control passend konfigurieren. Bei späterem SSE-Einsatz nicht puffern, Keepalive/Timeouts am Proxy prüfen.
@@ -384,15 +384,18 @@ Backend-Integrationstests verwenden Testcontainers mit echter, isolierter und ve
 
 | M | Ergebnis | Abnahme / Exit-Kriterium |
 |---|---|---|
-| M0 Architektur | Stack, Versionsstrategie, Sync-/OIDC-/HTTPS-Planung, Specs und offene Infrastrukturfragen | Architektur festgelegt; keine Anwendung oder Infrastruktur implementiert |
-| M1 Technischer MVP | Fest definierter synthetischer Testhaushalt und eine fest definierte Liste; anzeigen, hinzufügen, abhaken, wieder öffnen; PostgreSQL; vollständiger Compose-Start; minimale CI | MVP startet ohne lokale Maven-/Node-/PostgreSQL-Installation; Daten bleiben erhalten; CI prüft nur Backend-Build, Frontend-Build und Frontend-Tests; nicht produktiv ohne Authentifizierung |
-| M2 Google Stitch | Zentrale mobile Ansichten und relevante Zustände als Designreferenz | Design liegt vor, bevor breite UI-Implementierung beginnt; endgültige UI-Bibliothek danach wählen |
-| M3 Build-Pipeline-Ausbau | Weitere CI-Prüfungen und Lieferprozess separat planen | Umfang eigener Change; kein automatisches Produktivdeployment |
-| M4 Listen + Basis-Sync | Beliebige Listen, Farben, Sortierung, Autovervollständigung, CRUD/Status, Standardliste, Abgleich beim Öffnen | LIST-01–09/11/12, AC-01/02/19, Sicherheitschecks |
-| M5 Offline-PWA | Installierbare PWA, Offline-Listen, Retry und Abgleich | AC-03/04/05/11/12/15/17/21; Sicherheits- und Wiederherstellungstests |
-| M6+ Rezepte, Wochenplan und Einkauf | Schrittweise Entwicklung gemäß den Fachanforderungen | Eigene Changes und Abnahmekriterien |
+| M0 Architektur | ADR-001 Stack/Modulgrenzen, ADR-002 Containerstrategie/Tests, Versionsstrategie und M1-Scope | Architektur dokumentiert; keine Anwendung oder Infrastruktur implementiert |
+| M1 Technischer MVP | Synthetischer Testhaushalt, eine Liste, PostgreSQL, REST, Compose, ein Cucumber-Slice UI→API→DB und minimale CI | Daten-IDs stabil; gezielter Testdaten-Reset; normale Neustarts erhalten Daten; nur lokaler Zugriff ohne Authentifizierung; CI bleibt drei Prüfungen |
+| M2 Google Stitch | Zentrale mobile Ansichten und relevante Zustände als Designreferenz | Design vor breiter UI-Implementierung; UI-Bibliothek erst danach wählen |
+| M3 Build-Pipeline-Ausbau | Weitere CI-Prüfungen und Lieferprozess separat planen | Eigener Change; kein automatisches Produktivdeployment |
+| M4 Authentifizierung und Haushalt | Google OIDC, zwei gleichberechtigte Nutzer, ADMIN-Grenze, Bootstrap und Session-Details | Zugriff serverseitig autorisiert; kein produktiver Betrieb ohne Authentifizierung |
+| M5 Proxmox-Betrieb | Manuelles Deployment mit Docker Compose, HTTPS, Backup/Restore | Nur nach Authentifizierungs- und Sicherheitsabnahme |
+| M6 Listen und Online-Sync | Erweiterte Listen und gemeinsamer Online-Datenbestand | Eigene Changes; Sync-Vertrag prüfen |
+| M7 Offline-PWA und Sync | Sync-Evaluation, offline Listeneinträge und sichere Outbox | Idempotenz, Sitzungsablauf, Datenverlust- und Isolationstests |
+| M8+ Rezepte, Wochenplan und Einkauf | Schrittweise Entwicklung gemäß den Fachanforderungen | Eigene Changes und Abnahmekriterien |
+| M9 Cloudflare-Tunnel (niedrige Priorität) | Optionaler Zugriff ohne VPN | Eigener Sicherheits- und Mobilgerätetest |
 
-M1 ist ein lokaler technischer MVP, keine produktive Freigabe. OIDC, Benutzerrollen, Offline-Funktionalität und Synchronisation bleiben verbindliche Produktanforderungen, werden aber nicht in M0/M1 implementiert. Container und Konfiguration bleiben portierbar; Kubernetes wird nicht eingerichtet. Live-Sync und Cloudflare sind keine MVP-Blocker.
+M1 ist ein lokaler technischer MVP, keine produktive Freigabe. OIDC, Multi-User-Rollen, Offline-Funktionalität und Synchronisation bleiben verbindliche Produktanforderungen, werden aber nicht in M0/M1 implementiert. Proxmox-Deployment folgt nach Authentifizierung; Container und Konfiguration bleiben portierbar, Kubernetes wird nicht eingerichtet. Live-Sync und niedrig priorisierter Cloudflare-Zugriff sind keine MVP-Blocker.
 
 ## 12. Specification-Driven Development und Repository
 
@@ -429,7 +432,7 @@ Definition of Done: Anforderungs-IDs mit Tests nachvollziehbar, passende Backend
 
 | Thema | Entscheidung |
 |---|---|
-| Identität | Google OIDC; zwei USER und separates ADMIN-Konto, keine eigenen Passwörter |
+| Identität | Google OIDC; zwei USER und separates ADMIN-Konto, keine eigenen Passwörter; Umsetzung und Bootstrap im Auth-Change |
 | Administration | Kleine UI, nur technische Rechte, kein Zugriff auf Haushaltsinhalte |
 | Dienste | Kostenlose externe Dienste möglich; kostenlose Alternativen zuerst; kostenpflichtige Einsparoptionen nur vorschlagen |
 | Offline | Listeneinträge vollständig bearbeitbar; ansehen/abhaken höchste Priorität; Rezepte/Plan lesend |
@@ -440,10 +443,10 @@ Definition of Done: Anforderungs-IDs mit Tests nachvollziehbar, passende Backend
 | Wochenplan | Eine Mahlzeit pro Tag, einfache Historie, Vorschau für Wocheneinkauf |
 | Navigation/Design | Kleine Startseite, vier Bereiche, Deutsch, Montag–Sonntag; Google Stitch nach M1 |
 | CI/CD | In M1 nur Backend-Build, Frontend-Build und Frontend-Tests; Ausbau ab M3; kein automatisches Produktivdeployment |
-| Betrieb | Proxmox LXC, Docker Compose, eigene PostgreSQL, bestehender Proxy/Backup soweit vorhanden; VPN zuerst, Cloudflare später |
+| Betrieb | M1 lokal über Compose; Proxmox-Deployment nach Authentifizierung, manuell; VPN zuerst, Cloudflare niedrig priorisiert |
 | Entwicklung | Öffentliches GitHub-Repo, OpenSpec, OpenCode, Ponytail, Context7; Library First |
 
-**Noch zu prüfen:** Konkrete stabile und kompatible Versionen samt offizieller Quelle spätestens vor M1; Google OAuth-Projekt, DNS/TLS und VPN-Erreichbarkeit vor produktiver Authentifizierung; vorhandener Reverse Proxy, Backup-Ziel und Host-Ressourcen. UI-Bibliothek nach M2-Stitch auswählen. Backup-/Performance-Zielwerte sind Entwurfswerte und müssen gemessen werden.
+**Folgetickets statt M0:** Auth-Change entscheidet Admin-Bootstrap und Session-Details; Sync-Change führt die Sync-Evaluation vor Offline-Implementierung durch; Proxmox-Change prüft DNS/TLS, VPN, Proxy, Backupziel und Host-Ressourcen. Konkrete stabile Versionen samt offizieller Quelle spätestens vor M1 prüfen. UI-Bibliothek nach M2-Stitch auswählen. Backup-/Performance-Zielwerte sind Entwurfswerte und müssen gemessen werden.
 
 ## 14. Technische Referenzen
 
