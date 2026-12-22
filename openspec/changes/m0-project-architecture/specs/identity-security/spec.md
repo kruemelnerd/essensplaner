@@ -2,46 +2,46 @@
 
 ## Purpose
 
-Beschreibt die Identitäts- und Sicherheitsgrenzen des Essensplaners, insbesondere die Google-Anmeldung, die Gleichstellung der Haushaltsbenutzer und die fachlich getrennte Administration.
+Bewahrt die Sicherheitsgrenze zwischen den zwei gleichberechtigten Haushaltsbenutzern und einem separaten Administrator, ohne Authentifizierung vor dem dafür vorgesehenen Meilenstein umzusetzen.
 
 ## ADDED Requirements
 
-### Requirement: Anmeldung erfolgt ausschließlich über freigegebenes Google OIDC
-Die Anwendung SHALL Google OpenID Connect für die Anmeldung verwenden, SHALL keine lokalen Passwörter oder öffentliche Selbstregistrierung anbieten und SHALL unbekannte oder gesperrte Identitäten von Fachinhalten fernhalten.
+### Requirement: IS-01 Produktive Nutzung erfordert Authentifizierung
+Produktiv bereitgestellte Anwendung SHALL Google OIDC und lokale Freigabe erfordern; keine produktive fachliche Nutzung darf ohne Authentifizierung möglich sein. Die Anforderung SHALL nicht als M0- oder M1-Implementierungsumfang verstanden werden.
 
-#### Scenario: Nicht freigegebene Identität meldet sich an
-- **GIVEN** ein gültiges Google-Konto ohne lokale Freigabe
-- **WHEN** dieses Konto den Login abschließt
-- **THEN** erhält es keinen Zugriff auf Haushaltsinhalte und wird nicht automatisch als aktives Mitglied angelegt
+#### Scenario: Nicht authentifizierter Zugriff auf Produktivsystem
+- **GIVEN** ein nicht authentifizierter Client greift auf ein produktives Fachobjekt zu
+- **WHEN** die Anfrage verarbeitet wird
+- **THEN** erhält der Client keinen fachlichen Inhalt
 
-### Requirement: USER- und ADMIN-Berechtigungen sind getrennt
-Die zwei gleichberechtigten USER-Konten SHALL gemeinsame Haushaltsinhalte verwalten können; ADMIN SHALL ausschließlich Administrationsfunktionen und keinen fachlichen Zugriff besitzen.
+### Requirement: IS-02 Haushaltsbenutzer und Administration bleiben getrennt
+Die zwei gleichberechtigten USER-Konten SHALL gemeinsame Haushaltsinhalte verwalten können. ADMIN SHALL keinen Zugriff auf Haushaltsinhalte erhalten; alle Objektzugriffe SHALL serverseitig autorisiert werden.
 
-#### Scenario: Rolle greift auf fremden Bereich zu
-- **GIVEN** ein angemeldetes ADMIN- oder USER-Konto
-- **WHEN** es einen Endpunkt der jeweils nicht erlaubten Berechtigungsgrenze aufruft
-- **THEN** wird der Zugriff serverseitig abgelehnt und kein geschützter Inhalt offengelegt
+#### Scenario: Rolle fordert nicht erlaubte Inhalte an
+- **GIVEN** ein angemeldetes USER- oder ADMIN-Konto
+- **WHEN** es einen Objektzugriff außerhalb seiner Berechtigung ausführt
+- **THEN** wird der Zugriff serverseitig abgelehnt und kein Inhalt offengelegt
 
-### Requirement: Autorisierung gilt für jedes Objekt
-Jeder Lese- und Schreibzugriff auf Haushaltsdaten, Bilder und Synchronisationsvorgänge SHALL serverseitig aktive Rolle und Haushaltsmitgliedschaft prüfen.
+### Requirement: IS-03 Google-Identität wird lokal freigegeben
+Die produktive Anmeldung SHALL Google OIDC verwenden, keine lokalen Passwörter oder öffentliche Selbstregistrierung anbieten und unbekannte oder gesperrte Identitäten von Fachinhalten fernhalten.
 
-#### Scenario: Objekt-ID eines anderen Haushalts wird verwendet
-- **GIVEN** ein authentifizierter Benutzer ohne Mitgliedschaft im referenzierten Haushalt
-- **WHEN** er dessen Objekt oder Bild anfordert
-- **THEN** erhält er keine fachlichen Inhalte
+#### Scenario: Unbekanntes Konto meldet sich an
+- **GIVEN** eine gültige, lokal nicht freigegebene Google-Identität
+- **WHEN** sie den Anmeldevorgang abschließt
+- **THEN** erhält sie keinen Zugriff und wird nicht automatisch als aktives Haushaltsmitglied angelegt
 
-### Requirement: Anwendungssitzungen sind sicher und widerrufbar
-Die Anwendung SHALL serverseitige Sitzungen mit Secure-, HttpOnly- und geeignetem SameSite-Cookie, CSRF-Schutz für schreibende Requests sowie Widerruf bei Sperre oder Abmeldung verwenden; Authentisierungstoken SHALL nicht in LocalStorage abgelegt werden.
-
-#### Scenario: Sitzung wird widerrufen
-- **GIVEN** eine aktive Anwendungssitzung eines gesperrten Kontos
-- **WHEN** die Sperre wirksam wird
-- **THEN** kann die Sitzung keine weiteren geschützten Anfragen ausführen
-
-### Requirement: Zugangsdaten und private Inhalte bleiben aus öffentlichen Artefakten fern
+### Requirement: IS-04 Öffentliche Artefakte enthalten keine privaten Daten
 Secrets, persönliche Haushaltsdaten und private Infrastrukturdetails SHALL nicht in öffentliche Repositorydateien oder technische Logs gelangen.
 
-#### Scenario: Änderung enthält vertrauliche Werte
-- **GIVEN** ein öffentlicher Commit oder Logeintrag wird erstellt
-- **WHEN** er geprüft wird
-- **THEN** enthält er weder Zugangsdaten noch Session-Tokens oder Haushaltsinhalte
+#### Scenario: Änderung wird veröffentlicht
+- **GIVEN** ein Repository-Artefakt oder technischer Logeintrag wird erstellt
+- **WHEN** es veröffentlicht oder gespeichert wird
+- **THEN** enthält es weder Zugangsdaten noch Session-Tokens oder Haushaltsinhalte
+
+### Requirement: IS-05 Anwendungssitzungen sind sicher und widerrufbar
+Die produktive Anwendung SHALL serverseitige Sitzungen mit Secure-, HttpOnly- und geeignetem SameSite-Cookie sowie CSRF-Schutz für schreibende Requests verwenden. Sperre oder Abmeldung SHALL geschützte Zugriffe beenden; Authentisierungstoken SHALL nicht in LocalStorage liegen.
+
+#### Scenario: Gesperrte Sitzung wird erneut verwendet
+- **GIVEN** eine aktive Anwendungssitzung eines gesperrten Kontos
+- **WHEN** sie eine geschützte Anfrage sendet
+- **THEN** wird der Zugriff abgelehnt und kein Inhalt zurückgegeben

@@ -2,29 +2,28 @@
 
 ## Why
 
-Vor der ersten Implementierung müssen die bereits abgestimmten Produktregeln in prüfbare Spezifikationen und wenige belastbare technische Entscheidungen überführt werden. M0 verhindert insbesondere unnötige Sync-Infrastruktur und ungeprüfte OIDC-, HTTPS- und Betriebsannahmen, ohne die Anwendung vorwegzunehmen.
+Vor der Implementierung braucht das Projekt eine verbindliche, kleine Architektur und eine klare Reihenfolge für MVP, Design und Ausbau. Der bisherige Entwurf vermischt M0-Planung mit späterer Authentifizierung, Offline-Funktionen und CI/CD.
 
 ## What Changes
 
-- Dokumentiert Architektur, kompatible unterstützte Frameworklinien, Bibliotheksauswahl und Lizenz-/Wartungs-/Sicherheitsprüfung als kurze, nachvollziehbare Entscheidungen.
-- Vergleicht Offline-Synchronisationsoptionen mit REST plus lokaler Outbox; hält zunächst REST, serverseitige Reihenfolge/LWW und die festgelegten Offline-Verträge zugrunde.
-- Präzisiert Identitäts-/Admin-Grenze, serverseitige Sessions, Google OIDC, LAN/VPN-HTTPS-Voraussetzungen, Proxmox/Compose-Betrieb sowie noch offene Infrastrukturprüfungen.
-- Legt OpenSpec-/Repository-Arbeitsregeln und kleine, unabhängig abnehmbare Folge-Changes fest; bereitet den Übergang zur Google-Stitch-Designphase nach M0 vor.
-- Erstellt keine Anwendung, kein UI und keine Infrastruktur und startet keinen Apply.
+- Legt Stack, reproduzierbare Versionsstrategie, Compose-Betrieb und minimale M1-CI fest.
+- Trennt Architektur-, Test-/Entwicklungs-, Identitäts- und Offline-Verträge ohne doppelte Anforderungen.
+- Korrigiert Roadmap und technische Widersprüche im Produktkonzept; M0 bleibt ohne Anwendungscode.
+- Hält Google OIDC, Rollen, Offline und Sync als Produktanforderungen fest, verschiebt deren Implementierung aber aus M0/M1.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `project-architecture`: Verbindliche Architektur- und Bibliotheksleitplanken für den modularen Monolithen.
-- `offline-list-sync`: Offline-Listenvertrag, Wiederholung, Idempotenz und Konfliktregeln.
-- `identity-security`: OIDC-, Rollen-, Session- und Zugriffsschutzanforderungen.
-- `development-governance`: OpenSpec-Workflow, Sicherheits-/Qualitätsprüfungen und Change-Grenzen.
+- `project-architecture`: Laufzeit, Stack, reproduzierbare Versionierung und lokale Bereitstellung.
+- `development-governance`: Teststrategie und Grenzen für CI und Testdaten.
+- `identity-security`: Verbindliche Identitäts- und Berechtigungsgrenzen.
+- `offline-list-sync`: Verbindlicher späterer Offline- und Synchronisationsvertrag.
 
 ### Modified Capabilities
 
-Keine. Bestehende Specs gibt es noch nicht; die vereinbarten Produktanforderungen werden in den M0-Spezifikationen konkretisiert, nicht umdefiniert.
+Keine.
 
 ## Impact
 
-Nur OpenSpec-Planungsartefakte in diesem Change. Keine Code-, Dependency-, Deployment- oder Infrastrukturänderungen. Als Eingabe dient `docs/product-concept.md`; fehlende Angaben zu Reverse Proxy, DNS/TLS, VPN, OAuth-Projekt, Backupziel und Host-Ressourcen bleiben explizite Prüf-/Risikoitems.
+Änderungen an den OpenSpec-Artefakten dieses Changes sowie an `docs/product-concept.md`, `AGENTS.md` und `openspec/config.yaml`. Keine Anwendung, Infrastruktur, Abhängigkeiten oder CI werden angelegt. M0 entscheidet die Versionsstrategie; konkrete stabile Versionsnummern werden anhand offizieller Dokumentation spätestens vor M1 festgeschrieben.

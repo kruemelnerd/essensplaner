@@ -2,46 +2,54 @@
 
 ## Purpose
 
-Legt die überprüfbaren Architekturleitplanken fest, damit die Anwendung als kleine, wartbare und kompatible Lösung entsteht und technische Entscheidungen vor Implementierung nachvollziehbar sind.
+Legt die Laufzeit- und Bereitstellungsarchitektur fest, damit der MVP lokal reproduzierbar startet und spätere Änderungen keine unnötige Infrastruktur voraussetzen.
 
 ## ADDED Requirements
 
-### Requirement: Architektur bleibt dem Produktumfang angemessen
-Die Architektur SHALL als modularer Monolith mit einer Vue-PWA, einem Spring-Backend und PostgreSQL geplant werden und SHALL keine nicht begründeten verteilten Dienste oder produktiven Live-Sync-Komponenten voraussetzen.
+### Requirement: PA-01 Anwendung nutzt einen modularen Monolithen
+Die Anwendung SHALL als modularer Monolith mit Java 25 LTS, Spring Boot, Vue 3, TypeScript, Vite, PostgreSQL, Flyway und einer REST-API geplant werden. Eigenimplementierungen und zusätzliche Dienste SHALL nur bei begründetem Bedarf eingeführt werden.
 
-#### Scenario: Architekturentscheidung wird festgehalten
-- **GIVEN** ein Architekturvorschlag für M1 oder später
-- **WHEN** er zusätzliche Laufzeitkomponenten einführt
-- **THEN** dokumentiert die Entscheidung den konkreten Bedarf und den Vergleich zur einfacheren vorhandenen Lösung
+#### Scenario: Architektur wird umgesetzt
+- **GIVEN** ein M1- oder späterer Anwendungsslice
+- **WHEN** seine Architektur festgelegt wird
+- **THEN** bleibt er innerhalb des modularen Monolithen oder begründet jede zusätzliche Laufzeitkomponente gegenüber der einfacheren Lösung
 
-### Requirement: Kompatible unterstützte Versionen werden gewählt
-Framework- und Laufzeitversionen SHALL zum Entscheidungszeitpunkt stabil, unterstützt und miteinander kompatibel sein; Auswahl und Supportgrundlage SHALL belegbar festgehalten werden.
+### Requirement: PA-02 Versionen sind reproduzierbar und aktuell festgelegt
+Abhängigkeiten und Build-Werkzeuge SHALL auf kompatible stabile Releases festgeschrieben werden. M0 SHALL die Strategie für Versionsauswahl und Patchpflege festlegen; konkrete Versionen SHALL spätestens vor M1 anhand aktueller offizieller Dokumentation geprüft und fixiert werden.
 
-#### Scenario: Version wird für Implementierung festgelegt
-- **GIVEN** die M0-Kandidaten für Java, Spring Boot, Vue und Build-Werkzeuge
-- **WHEN** die Auswahl freigegeben wird
-- **THEN** sind stabile Versionen, Kompatibilitätsmatrix und Wartungs-/Supportstatus dokumentiert und keine unbestätigten Snapshot- oder `latest`-Tags vorgeschrieben
+#### Scenario: M1-Versionen werden freigegeben
+- **GIVEN** die Implementierung von M1 steht bevor
+- **WHEN** das Versionsset festgelegt wird
+- **THEN** sind stabile kompatible Versionen samt Prüfdatum dokumentiert und Rebuilds verwenden dieselben festgeschriebenen Versionen
 
-### Requirement: Zusätzliche Bibliotheken werden begründet
-Jede zusätzliche Bibliothek SHALL vor Aufnahme anhand Nutzwert, bestehender Standardlösung, Lizenz, Wartung und Sicherheitsrisiko geprüft werden; kostenlose geeignete Optionen SHALL Vorrang haben.
+### Requirement: PA-03 Lokaler Anwendungsstart erfolgt vollständig mit Compose
+Der vollständige lokale Anwendungsstart SHALL über Docker Compose möglich sein, ohne lokal installiertes Maven, Node.js oder PostgreSQL vorauszusetzen.
 
-#### Scenario: Bibliothek ist vorgeschlagen
-- **GIVEN** eine Funktion kann mit Plattform- oder Frameworkmitteln oder einer Drittbibliothek umgesetzt werden
-- **WHEN** die Bibliothek in den Stack aufgenommen werden soll
-- **THEN** dokumentiert die Entscheidung den konkreten Mehrwert und prüft Lizenz, Aktivität und Sicherheitslage
+#### Scenario: Frische Entwicklungsmaschine startet den MVP
+- **GIVEN** eine Maschine mit Docker und Docker Compose, aber ohne Maven, Node.js oder PostgreSQL
+- **WHEN** die dokumentierte Compose-Startprozedur ausgeführt wird
+- **THEN** starten Anwendung und Datenbank vollständig und die Anwendung ist erreichbar
 
-### Requirement: Oberfläche bleibt zugänglich und mobile-first
-Die UI-Planung SHALL mobile Bedienbarkeit, responsive Darstellung und Barrierearmut berücksichtigen und SHALL Google-Stitch-Design erst nach M0 als Designreferenz verwenden.
+### Requirement: PA-04 Deployment bleibt portierbar ohne Kubernetes-Vorgriff
+Container und Konfiguration SHALL klar getrennte, portable Dienste und externe Konfiguration verwenden. Kubernetes-Manifeste oder Kubernetes-Betrieb SHALL nicht Teil von M0 oder M1 sein.
 
-#### Scenario: Designphase beginnt
-- **GIVEN** M0 ist abgeschlossen
-- **WHEN** die UI-Designphase startet
-- **THEN** werden zentrale Ansichten und relevante Zustände für mobile und responsive Nutzung in Google Stitch gestaltet, bevor breite UI-Implementierung beginnt
+#### Scenario: Späterer Plattformwechsel wird geprüft
+- **GIVEN** ein künftiger Bedarf für Kubernetes
+- **WHEN** die bestehende Anwendung dafür bewertet wird
+- **THEN** sind Anwendungscontainer und Konfiguration übertragbar, ohne dass M0/M1 Kubernetes-spezifische Komponenten vorausgesetzt haben
 
-### Requirement: Datenschutz und Betrieb sind Architekturgrenzen
-Haushaltsdaten, Bilder, Datenbank und Secrets SHALL vor unberechtigtem oder öffentlichem Zugriff geschützt bleiben; produktive Bereitstellung SHALL manuell erfolgen.
+### Requirement: PA-05 M1 liefert einen begrenzten technischen MVP
+M1 SHALL einen fest definierten Testhaushalt und eine Liste mit Anzeigen, Hinzufügen, Abhaken und Wiederöffnen sowie PostgreSQL-Persistenz liefern. Google OIDC, Rollen, Offlinebetrieb und Synchronisation werden in M1 nicht implementiert.
 
-#### Scenario: Architektur- oder Betriebsänderung wird vorgeschlagen
-- **GIVEN** eine neue externe Datenverarbeitung, öffentliche Exposition oder Deployment-Automatisierung
-- **WHEN** sie Teil der Lösung werden soll
-- **THEN** ist eine dokumentierte Datenschutz-/Sicherheitsprüfung und erforderliche Freigabe vorhanden und ein automatisches Produktivdeployment ist ausgeschlossen
+#### Scenario: Technischer MVP wird abgenommen
+- **GIVEN** der M1-MVP läuft über Compose
+- **WHEN** der festgelegte Testhaushalt die Liste verwendet und die Anwendung neu gestartet wird
+- **THEN** bleiben Einträge erhalten und können angezeigt, hinzugefügt, abgehakt und wieder geöffnet werden
+
+### Requirement: PA-06 M1-CI bleibt auf drei Prüfungen begrenzt
+Die GitHub-Actions-CI in M1 SHALL ausschließlich Backend-Build, Frontend-Build und Frontend-Tests ausführen.
+
+#### Scenario: M1-CI läuft
+- **GIVEN** ein Commit wird durch die minimale M1-CI geprüft
+- **WHEN** der Workflow abgeschlossen ist
+- **THEN** enthält er Backend-Build, Frontend-Build und Frontend-Tests, aber keine weiteren Pipeline-Stufen
