@@ -2,7 +2,11 @@ openapi: 3.1.0
 info:
   title: Essensplaner M1 API
   version: 1.0.0
-  description: Minimaler Same-Origin-Vertrag für den festen synthetischen M1-Listenslice.
+  description: >-
+    Verbindlicher Same-Origin-Vertrag für den festen synthetischen M1-Listenslice.
+    Bei mehreren Fehlern gilt die Reihenfolge Host/Origin (403), Content-Type
+    (415), syntaktische und fachliche Eingabevalidierung (400), unbekannte
+    Ressource (404). Problem-status entspricht dem HTTP-Status.
 servers:
   - url: /api/v1
 paths:
@@ -17,6 +21,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Household"
+        "403":
+          $ref: "#/components/responses/Forbidden"
   /lists/{listId}:
     parameters:
       - $ref: "#/components/parameters/ListId"
@@ -32,6 +38,10 @@ paths:
                 $ref: "#/components/schemas/ShoppingList"
         "404":
           $ref: "#/components/responses/NotFound"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "403":
+          $ref: "#/components/responses/Forbidden"
   /lists/{listId}/items:
     parameters:
       - $ref: "#/components/parameters/ListId"
@@ -49,6 +59,10 @@ paths:
                   $ref: "#/components/schemas/ListItem"
         "404":
           $ref: "#/components/responses/NotFound"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "403":
+          $ref: "#/components/responses/Forbidden"
     post:
       operationId: createListItem
       summary: Listeneintrag hinzufügen
@@ -63,8 +77,11 @@ paths:
           description: Angelegter Eintrag; neuer Status ist OPEN
           headers:
             Location:
+              description: URI des angelegten Eintrags; ein GET auf dieser URI ist in M1 nicht vorgesehen.
+              required: true
               schema:
                 type: string
+                format: uri-reference
           content:
             application/json:
               schema:
@@ -73,6 +90,10 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
   /lists/{listId}/items/{itemId}:
     parameters:
       - $ref: "#/components/parameters/ListId"
@@ -103,6 +124,10 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
 components:
   parameters:
     ListId:
@@ -116,13 +141,17 @@ components:
     Household:
       type: object
       additionalProperties: false
-      required: [id, name]
+      required: [id, name, listId]
       properties:
         id:
           type: string
           format: uuid
         name:
           type: string
+        listId:
+          type: string
+          format: uuid
+          description: Stabile ID der festen M1-Beispielliste.
     ShoppingList:
       type: object
       additionalProperties: false
@@ -160,9 +189,7 @@ components:
       properties:
         text:
           type: string
-          minLength: 1
-          maxLength: 200
-          description: Nach serverseitigem Trimmen nicht leer; 200 Unicode-Zeichen maximal.
+          description: Unicode-White_Space an beiden Enden entfernen; danach 1 bis 200 Unicode-Codepunkte. Gespeichert wird der getrimmte Text.
     SetListItemStatus:
       type: object
       additionalProperties: false
@@ -173,26 +200,47 @@ components:
     ItemStatus:
       type: string
       enum: [OPEN, DONE]
-    ApiError:
+    Problem:
       type: object
       additionalProperties: false
-      required: [code, message]
+      required: [type, title, status, detail, code]
       properties:
+        type:
+          type: string
+          format: uri-reference
+          const: about:blank
+        title:
+          type: string
+        status:
+          type: integer
+          enum: [400, 403, 404, 415]
+        detail:
+          type: string
         code:
           type: string
-          enum: [INVALID_INPUT, NOT_FOUND]
-        message:
-          type: string
+          enum: [INVALID_INPUT, FORBIDDEN, NOT_FOUND, UNSUPPORTED_MEDIA_TYPE]
   responses:
     BadRequest:
-      description: Ungültiger Request, Status oder Eintragstext
+      description: Ungültige UUID, ungültiges JSON, ungültiger Status oder Eintragstext; code INVALID_INPUT und status 400.
       content:
-        application/json:
+        application/problem+json:
           schema:
-            $ref: "#/components/schemas/ApiError"
+            $ref: "#/components/schemas/Problem"
     NotFound:
-      description: Unbekannte Listen- oder Eintrags-ID
+      description: Unbekannte Listen- oder Eintrags-ID; code NOT_FOUND und status 404.
       content:
-        application/json:
+        application/problem+json:
           schema:
-            $ref: "#/components/schemas/ApiError"
+            $ref: "#/components/schemas/Problem"
+    Forbidden:
+      description: Host oder bei Schreibrequests Origin fehlt oder ist nicht erlaubt; code FORBIDDEN und status 403.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    UnsupportedMediaType:
+      description: Schreibrequest ohne application/json; code UNSUPPORTED_MEDIA_TYPE und status 415.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"

@@ -9,7 +9,7 @@ M1 benötigt einen kleinen, reproduzierbaren vertikalen Anwendungsslice als Grun
 - Konkretisiert den M1-Listenslice, seinen minimalen REST-Vertrag, Persistenz und gezielten Testdaten-Reset.
 - Legt Compose-Start, Testtrennung und die drei zulässigen CI-Prüfungen fest.
 - Ergänzt überprüfbare Sicherheitsanforderungen für Loopback-Isolation und GitHub-Actions-Vertrauensgrenzen.
-- Ergänzt verbindlichen OpenAPI-Vertrag, serverseitigen Host-/Origin-Schutz gegen DNS-Rebinding und ein fest geprüftes Versionsset.
+- Ergänzt den dauerhaft abgelegten OpenAPI-Vertrag, Host-/Origin-Schutz gegen DNS-Rebinding und ein anhand offizieller Quellen festgelegtes Versionsset mit späteren praktischen Implementierungsnachweisen.
 
 ## Capabilities
 
@@ -20,4 +20,4 @@ M1 benötigt einen kleinen, reproduzierbaren vertikalen Anwendungsslice als Grun
 
 ## Impact
 
-OpenSpec-Anforderungen zu Architektur und Entwicklungsgovernance sowie `openapi.yaml` als Implementierungsvertrag. Keine Anwendungsimplementierung, CI-Konfiguration oder Infrastruktur in diesem Spezifikations-Change.
+OpenSpec-Anforderungen zu Architektur und Entwicklungsgovernance sowie `openspec/contracts/openapi.yaml` als dauerhafter Implementierungsvertrag, auch nach Archivierung. Keine Anwendungsimplementierung, CI-Konfiguration oder Infrastruktur in diesem Spezifikations-Change.

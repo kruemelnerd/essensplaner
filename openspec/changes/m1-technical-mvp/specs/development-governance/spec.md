@@ -1,17 +1,32 @@
 ## ADDED Requirements
 
 ### Requirement: DG-04 M1-Akzeptanztest deckt UI bis PostgreSQL ab
-M1 SHALL kurze Gherkin-Szenarien als ausführbare Cucumber-Akzeptanztests bereitstellen. Mindestens ein Szenario SHALL über die UI einen Listeneintrag anlegen und das Ergebnis sowohl über den Vertrag in `openapi.yaml` als auch in PostgreSQL prüfen. Tests SHALL synthetische Daten und isolierte Testressourcen verwenden. Weitere Szenarien SHALL UI-Statuswechsel (abhaken/wieder öffnen) und Lade-, Leer- sowie Fehlerzustände überprüfbar abdecken.
+M1 SHALL kurze fachliche Gherkin-Szenarien als ausführbare Cucumber-Akzeptanztests bereitstellen. Mindestens ein Szenario SHALL über die UI einen Listeneintrag anlegen und das Ergebnis sowohl über den Vertrag in `openspec/contracts/openapi.yaml` als auch in PostgreSQL prüfen. Tests SHALL synthetische Daten und isolierte Testressourcen verwenden. Weitere Szenarien SHALL UI-Statuswechsel (abhaken/wieder öffnen) und Lade-, Leer- sowie Fehlerzustände überprüfbar abdecken.
 
 #### Scenario: Vertikaler Listenslice wird geprüft
 - **GIVEN** der M1-Listenslice läuft gegen eine isolierte Testdatenbank
 - **WHEN** der Cucumber-Test über die UI einen Eintrag anlegt
 - **THEN** bestätigt die REST-API den Eintrag und PostgreSQL enthält Text und Status mit stabiler ID
 
-#### Scenario: UI setzt Status explizit und zeigt Fehlerzustände
-- **GIVEN** ein Eintrag wird in der UI angezeigt und die API kann zusätzlich leer oder fehlerhaft antworten
-- **WHEN** der Test den Eintrag abhakt/wieder öffnet sowie Lade-, Leer- und Fehlerantworten herstellt
-- **THEN** setzt die UI `DONE`/`OPEN` explizit, zeigt unterscheidbare Zustände und stellt beim Fehler eine erneute Ladeaktion bereit
+#### Scenario: UI setzt Status explizit
+- **GIVEN** ein offener Eintrag wird in der UI angezeigt
+- **WHEN** der Test ihn abhakt und wieder öffnet
+- **THEN** setzt die UI `DONE` und anschließend `OPEN` und zeigt den gespeicherten Zustand
+
+#### Scenario: UI zeigt den Ladezustand
+- **GIVEN** eine API-Antwort steht noch aus
+- **WHEN** die UI die Liste lädt
+- **THEN** zeigt sie den Ladezustand
+
+#### Scenario: UI zeigt den Leerzustand
+- **GIVEN** die API liefert eine leere Eintragsliste
+- **WHEN** die UI die Antwort anzeigt
+- **THEN** zeigt sie den Leerzustand
+
+#### Scenario: UI zeigt einen Fehler und erlaubt erneutes Laden
+- **GIVEN** der Listenabruf schlägt fehl
+- **WHEN** die UI den Fehler anzeigt
+- **THEN** zeigt sie eine verständliche Meldung und eine erneute Ladeaktion
 
 ### Requirement: DG-05 Dev-Daten und automatisierte Testdaten sind getrennt
 Die persistente PostgreSQL-Dev-Datenbank SHALL von Testcontainers-Datenbanken getrennt sein. Integrationstests SHALL eine echte isolierte PostgreSQL mit synthetischen, verwerfbaren Daten verwenden und SHALL weder Produktionsressourcen noch den persistenten Dev-Datenbestand verwenden. Tests SHALL nicht von dauerhaftem Daten- oder Image-Cache abhängen.
@@ -30,7 +45,7 @@ M1 SHALL Backend-/Frontend-Basistests, PostgreSQL-Integrationstests und Cucumber
 - **THEN** sind tatsächliche CI- und lokale Ergebnisse getrennt ausgewiesen, CI enthält exakt die drei erlaubten Prüfungen, und fehlende externe Netzprüfungen bleiben offen
 
 ### Requirement: DG-07 Security-Findings #16 und #17 werden unabhängig abgenommen
-M1 SHALL die Security-Findings #16 und #17 vor der jeweils betroffenen Nutzungs- beziehungsweise CI-Freigabe durch eine vom Implementierenden unabhängige Prüfung abnehmen. Die Abnahme SHALL konkrete Konfigurations-/Testergebnisse referenzieren und in den jeweiligen Security-Tickets dokumentiert werden. Nicht ausgeführte Nachweise SHALL offen bleiben; bloße Spezifikation oder Ersatznachweis gilt nicht als technische Abnahme.
+M1 SHALL #16 und #17 unabhängig abnehmen und die konkreten Nachweise im jeweiligen Security-Ticket dokumentieren. #16 blockiert die reguläre Nutzung, nicht den isolierten Teststart. #17 SHALL vor Aktivierung des regulären PR-Triggers gemäß gestuftem Szenario geprüft werden. Nicht ausgeführte Nachweise SHALL offen bleiben; Ersatznachweise gelten nicht als technische Abnahme.
 
 #### Scenario: Finding #16 besteht lokale und externe Prüfung
 - **GIVEN** die Anwendung ist implementiert und läuft mit synthetischen Daten
@@ -42,7 +57,15 @@ M1 SHALL die Security-Findings #16 und #17 vor der jeweils betroffenen Nutzungs-
 - **WHEN** die Security-Abnahme berichtet wird
 - **THEN** werden bestandene lokale Prüfungen getrennt dokumentiert und externe Prüfung plus Abnahme bleiben ausdrücklich offen
 
-#### Scenario: Finding #17 wird unabhängig vor CI-Aktivierung geprüft
-- **GIVEN** der Workflow ist implementiert und ein nicht vertrauenswürdiger PR kann ihn auslösen
-- **WHEN** ein unabhängiger Prüfer Rechte, Trigger, PR-Eingaben, Secrets, persistierte Checkout-Credentials, vollständige verifizierte SHA-Pins und den CI-Lauf prüft
-- **THEN** sind nur die drei erlaubten Prüfungen erfolgreich, keine Shell-Injection-/Trust-Boundary-Lücke ist vorhanden und der Nachweis ist im Ticket #17 dokumentiert
+#### Scenario: Finding #17 wird gestuft unabhängig geprüft
+- **GIVEN** der Workflow ist implementiert und der reguläre PR-Trigger noch nicht aktiviert
+- **WHEN** ein unabhängiger Prüfer Rechte, Trigger, PR-Eingaben, Secrets, Checkout-Credentials und verifizierte SHA-Pins prüft und ein Probelauf nur mit vertrauenswürdigem Code ohne Secrets erfolgt
+- **THEN** werden erst nach erfolgreichem Review, Lauf der drei erlaubten Prüfungen und unabhängiger Prüfung des finalen Trigger-Diffs reguläre PR-Trigger aktiviert und die Nachweise in Ticket #17 dokumentiert
+
+### Requirement: DG-08 Implementierung wird unabhängig geprüft
+Vor M1-Abnahme SHALL eine vom Implementierenden unabhängige Person die Umsetzung gegen freigegebene Spezifikation, Vertrag, Tests und Sicherheitsgrenzen prüfen. Findings und tatsächliche Prüfergebnisse SHALL dokumentiert werden.
+
+#### Scenario: Unabhängiger Implementierungsreview
+- **GIVEN** die Implementierung und ihre lokalen Prüfungen liegen vor
+- **WHEN** eine unabhängige Person Code, Vertrag, Testergebnisse und Sicherheitsgrenzen prüft
+- **THEN** sind Ergebnis und offene Findings im Implementierungs-PR dokumentiert und offene blockierende Findings verhindern die Abnahme
