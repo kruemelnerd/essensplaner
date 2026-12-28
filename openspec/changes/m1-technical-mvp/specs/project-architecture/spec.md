@@ -28,6 +28,11 @@ M1 SHALL einen festen synthetischen Testhaushalt, eine Beispielliste und wenige 
 - **WHEN** der Server den Request ablehnt
 - **THEN** entsprechen HTTP-Status und `application/problem+json` dem OpenAPI-Vertrag und enthalten keinen Stacktrace
 
+#### Scenario: Eingabetext enthält U+0000
+- **GIVEN** der Eingabetext besteht allein aus U+0000 oder enthält U+0000 innerhalb eines ansonsten gültigen Textes
+- **WHEN** der Client einen Eintrag anlegt
+- **THEN** lehnt der Server die Anfrage mit HTTP 400 und `application/problem+json` gemäß OpenAPI-Vertrag ab und speichert keinen Eintrag
+
 #### Scenario: Textgrenze wird nach Trimmen geprüft
 - **GIVEN** ein Text enthält 200 Unicode-Codepunkte und zusätzliche Unicode-White_Space-Zeichen an den Enden
 - **WHEN** der Client ihn anlegt

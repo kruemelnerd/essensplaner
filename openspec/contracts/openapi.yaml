@@ -189,7 +189,9 @@ components:
       properties:
         text:
           type: string
-          description: Unicode-White_Space an beiden Enden entfernen; danach 1 bis 200 Unicode-Codepunkte. Gespeichert wird der getrimmte Text.
+          not:
+            pattern: '\u0000'
+          description: U+0000 ist an jeder Stelle unzulässig und führt zu 400 mit Problem Details. Unicode-White_Space an beiden Enden entfernen; danach 1 bis 200 Unicode-Codepunkte. Gespeichert wird der getrimmte Text.
     SetListItemStatus:
       type: object
       additionalProperties: false
@@ -221,7 +223,7 @@ components:
           enum: [INVALID_INPUT, FORBIDDEN, NOT_FOUND, UNSUPPORTED_MEDIA_TYPE]
   responses:
     BadRequest:
-      description: Ungültige UUID, ungültiges JSON, ungültiger Status oder Eintragstext; code INVALID_INPUT und status 400.
+      description: Ungültige UUID, ungültiges JSON, ungültiger Status oder Eintragstext einschließlich U+0000; code INVALID_INPUT und status 400.
       content:
         application/problem+json:
           schema:
