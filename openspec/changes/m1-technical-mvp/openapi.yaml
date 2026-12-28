@@ -1,0 +1,198 @@
+openapi: 3.1.0
+info:
+  title: Essensplaner M1 API
+  version: 1.0.0
+  description: Minimaler Same-Origin-Vertrag für den festen synthetischen M1-Listenslice.
+servers:
+  - url: /api/v1
+paths:
+  /household:
+    get:
+      operationId: getHousehold
+      summary: Festen M1-Testhaushalt lesen
+      responses:
+        "200":
+          description: Haushalt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Household"
+  /lists/{listId}:
+    parameters:
+      - $ref: "#/components/parameters/ListId"
+    get:
+      operationId: getList
+      summary: Beispielliste lesen
+      responses:
+        "200":
+          description: Liste
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShoppingList"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /lists/{listId}/items:
+    parameters:
+      - $ref: "#/components/parameters/ListId"
+    get:
+      operationId: listItems
+      summary: Einträge der Beispielliste lesen
+      responses:
+        "200":
+          description: Einträge in stabiler, aber fachlich nicht zugesicherter Reihenfolge
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ListItem"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      operationId: createListItem
+      summary: Listeneintrag hinzufügen
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateListItem"
+      responses:
+        "201":
+          description: Angelegter Eintrag; neuer Status ist OPEN
+          headers:
+            Location:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListItem"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /lists/{listId}/items/{itemId}:
+    parameters:
+      - $ref: "#/components/parameters/ListId"
+      - name: itemId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      operationId: setListItemStatus
+      summary: Eintragsstatus explizit setzen
+      description: Es wird kein Toggle angeboten; wiederholtes Setzen desselben Status hat dasselbe Ergebnis.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetListItemStatus"
+      responses:
+        "200":
+          description: Aktualisierter Eintrag
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListItem"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+components:
+  parameters:
+    ListId:
+      name: listId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    Household:
+      type: object
+      additionalProperties: false
+      required: [id, name]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+    ShoppingList:
+      type: object
+      additionalProperties: false
+      required: [id, householdId, name]
+      properties:
+        id:
+          type: string
+          format: uuid
+        householdId:
+          type: string
+          format: uuid
+        name:
+          type: string
+    ListItem:
+      type: object
+      additionalProperties: false
+      required: [id, listId, text, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        listId:
+          type: string
+          format: uuid
+        text:
+          type: string
+          minLength: 1
+          maxLength: 200
+        status:
+          $ref: "#/components/schemas/ItemStatus"
+    CreateListItem:
+      type: object
+      additionalProperties: false
+      required: [text]
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Nach serverseitigem Trimmen nicht leer; 200 Unicode-Zeichen maximal.
+    SetListItemStatus:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          $ref: "#/components/schemas/ItemStatus"
+    ItemStatus:
+      type: string
+      enum: [OPEN, DONE]
+    ApiError:
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum: [INVALID_INPUT, NOT_FOUND]
+        message:
+          type: string
+  responses:
+    BadRequest:
+      description: Ungültiger Request, Status oder Eintragstext
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+    NotFound:
+      description: Unbekannte Listen- oder Eintrags-ID
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
